@@ -1,0 +1,53 @@
+### Markdown files - ignore all except README.md at root ###
+*.md
+!README.md
+
+### SQL files ###
+*.sql
+
+### Uploads - Documents et fichiers uploadés ###
+uploads/
+uploads/**
+
+### Database Migrations ###
+migrations/
+
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Documents ###
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.xls
