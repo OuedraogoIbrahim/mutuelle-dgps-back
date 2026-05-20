@@ -99,4 +99,11 @@ public interface ActualiteRepository extends JpaRepository<Actualite, UUID> {
          */
         Page<Actualite> findByTypeSoumettantAndStatutNot(TypeSoumettant typeSoumettant, StatutActualite statut,
                         Pageable pageable);
+
+        /**
+         * Récupère les 5 actualités publiées les plus récentes sans considération de date de validité
+         * Utilisé comme fallback quand aucune actualité n'est trouvée dans la plage de dates valides
+         */
+        @Query("SELECT a FROM Actualite a WHERE a.statut = :statut ORDER BY a.createdAt DESC LIMIT 5")
+        java.util.List<Actualite> findTop5PublishedActualites(@Param("statut") StatutActualite statut);
 }

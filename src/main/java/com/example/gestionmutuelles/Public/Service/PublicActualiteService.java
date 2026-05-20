@@ -7,12 +7,15 @@ import com.example.gestionmutuelles.Public.DTO.PublicActualiteDTO;
 import com.example.gestionmutuelles.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Service pour les actualités publiques
@@ -33,7 +36,9 @@ public class PublicActualiteService {
 
     /**
      * Liste toutes les actualités publiées (toutes mutuelles confondues)
-     * dont la date de validité n'est pas dépassée
+     * dont la date de validité n'est pas dépassée.
+     * Si aucune actualité n'est trouvée dans la plage de dates valides,
+     * retourne les 5 actualités publiées les plus récentes sans considération de date.
      */
     public Page<PublicActualiteDTO> getAllActualitesPubliees(Pageable pageable) {
         LocalDate today = LocalDate.now();
@@ -41,6 +46,18 @@ public class PublicActualiteService {
                 StatutActualite.PUBLIE,
                 today,
                 pageable);
+        
+        // Si aucune actualité trouvée dans la plage de dates valides, fallback aux 5 les plus récentes
+        if (actualites.isEmpty()) {
+            List<Actualite> fallbackActualites = actualiteRepository.findTop5PublishedActualites(StatutActualite.PUBLIE);
+            List<PublicActualiteDTO> dtoList = fallbackActualites.stream()
+                    .map(this::mapToDTO)
+                    .collect(Collectors.toList());
+            
+            // Créer une Page à partir de la liste de fallback
+            return new PageImpl<>(dtoList, pageable, dtoList.size());
+        }
+        
         return actualites.map(this::mapToDTO);
     }
 
