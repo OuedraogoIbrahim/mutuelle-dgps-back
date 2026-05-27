@@ -3,6 +3,7 @@ package com.example.gestionmutuelles.Public.Service;
 import com.example.gestionmutuelles.Entity.Federation;
 import com.example.gestionmutuelles.Entity.Union;
 import com.example.gestionmutuelles.Enum.TypeMutuelle;
+import com.example.gestionmutuelles.Enum.StatutDocument;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.mutuelle.repository.MutuelleRepository;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.FEDERATION.Repository.FederationRepository;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.UNION.Repository.UnionRepository;
@@ -75,7 +76,7 @@ public class PublicDashboardService {
         long centresSante = centreSanteRepository.count();
 
         // Documentation
-        long documentation = documentRepository.count();
+        long documentation = documentRepository.countByStatut(StatutDocument.PUBLIE);
 
         return new PublicDashboardStatsDTO(
                 mutuellesCommunautairesAgreees,
