@@ -25,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -179,6 +180,7 @@ public class BeneficiariesService {
         personne.setFonction(dto.getFonction());
         personne.setLienParente(dto.getLienParente());
         personne.setStatut("ACTIF");
+        personne.setDateAdhesion(LocalDate.now());
         // dateAdhesion sera définie par la base de données (createdAt)
 
         // Sauvegarder d'abord pour obtenir l'ID
@@ -287,11 +289,27 @@ public class BeneficiariesService {
     }
 
     /**
-     * Générer un matricule unique pour une personne à charge
+     * Générer un matricule auto-incrémenté pour une personne à charge
+     * Partage le même compteur que les adhérents
      */
     private String genererMatricule(UUID mutuelleId) {
-        // Simple pattern: PAC_<UUID>
-        return "PAC_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        // Obtenir l'année courante
+        int annee = java.time.Year.now().getValue();
+        String yearPrefix = annee + "BFA%";
+
+        // Chercher le dernier matricule de l'année en cours (parmi Adherent et
+        // PersonneACharge)
+        String dernierMatricule = personneAChargeRepository.findLastMatriculeByYearShared(yearPrefix).orElse(null);
+
+        int nouveauNumero = 1;
+        if (dernierMatricule != null && dernierMatricule.startsWith(annee + "BFA")) {
+            // Extraire le numéro (2026BFA000001 -> 1)
+            String numeroStr = dernierMatricule.substring(7); // Enlève "YYYYBFA"
+            nouveauNumero = Integer.parseInt(numeroStr) + 1;
+        }
+
+        // Formater: YYYYBFA + numéro sur 6 chiffres
+        return String.format("%dBFA%06d", annee, nouveauNumero);
     }
 
     /**
