@@ -1,4 +1,4 @@
-package com.example.gestionmutuelles.config;
+package com.example.gestionmutuelles.Config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;

@@ -141,99 +141,99 @@ public class MesDossiersCotemsController {
      * Ajouter un commentaire à un dossier
      * POST /api/v1/cotems/mes-dossiers/{demandeId}/commentaires
      */
-    @PostMapping("/{demandeId}/commentaires")
-    public ResponseEntity<CommentaireResponse> ajouterCommentaire(
-            @PathVariable UUID demandeId,
-            @Valid @RequestBody CommentaireRequest request,
-            @RequestHeader("Authorization") String token) {
+    // @PostMapping("/{demandeId}/commentaires")
+    // public ResponseEntity<CommentaireResponse> ajouterCommentaire(
+    //         @PathVariable UUID demandeId,
+    //         @Valid @RequestBody CommentaireRequest request,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        CommentaireResponse commentaire = commentaireService.ajouterCommentaire(demandeId, request, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     CommentaireResponse commentaire = commentaireService.ajouterCommentaire(demandeId, request, userId);
 
-        return ResponseEntity.ok(commentaire);
-    }
+    //     return ResponseEntity.ok(commentaire);
+    // }
 
     /**
      * Modifier un commentaire
      * PUT /api/v1/cotems/mes-dossiers/commentaires/{commentaireId}
      */
-    @PutMapping("/commentaires/{commentaireId}")
-    public ResponseEntity<CommentaireResponse> modifierCommentaire(
-            @PathVariable UUID commentaireId,
-            @Valid @RequestBody CommentaireRequest request,
-            @RequestHeader("Authorization") String token) {
+    // @PutMapping("/commentaires/{commentaireId}")
+    // public ResponseEntity<CommentaireResponse> modifierCommentaire(
+    //         @PathVariable UUID commentaireId,
+    //         @Valid @RequestBody CommentaireRequest request,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        CommentaireResponse commentaire = commentaireService.modifierCommentaire(commentaireId, request, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     CommentaireResponse commentaire = commentaireService.modifierCommentaire(commentaireId, request, userId);
 
-        return ResponseEntity.ok(commentaire);
-    }
+    //     return ResponseEntity.ok(commentaire);
+    // }
 
     /**
      * Supprimer un commentaire
      * DELETE /api/v1/cotems/mes-dossiers/commentaires/{commentaireId}
      */
-    @DeleteMapping("/commentaires/{commentaireId}")
-    public ResponseEntity<Void> supprimerCommentaire(
-            @PathVariable UUID commentaireId,
-            @RequestHeader("Authorization") String token) {
+    // @DeleteMapping("/commentaires/{commentaireId}")
+    // public ResponseEntity<Void> supprimerCommentaire(
+    //         @PathVariable UUID commentaireId,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        commentaireService.supprimerCommentaire(commentaireId, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     commentaireService.supprimerCommentaire(commentaireId, userId);
 
-        return ResponseEntity.noContent().build();
-    }
+    //     return ResponseEntity.noContent().build();
+    // }
 
     /**
      * Lister les commentaires d'un dossier
      * GET /api/v1/cotems/mes-dossiers/{demandeId}/commentaires
      */
-    @GetMapping("/{demandeId}/commentaires")
-    @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
-    public ResponseEntity<List<CommentaireResponse>> listerCommentaires(
-            @PathVariable UUID demandeId,
-            @RequestHeader("Authorization") String token) {
+    // @GetMapping("/{demandeId}/commentaires")
+    // @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
+    // public ResponseEntity<List<CommentaireResponse>> listerCommentaires(
+    //         @PathVariable UUID demandeId,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        List<CommentaireResponse> commentaires = commentaireService.listerCommentaires(demandeId, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     List<CommentaireResponse> commentaires = commentaireService.listerCommentaires(demandeId, userId);
 
-        return ResponseEntity.ok(commentaires);
-    }
+    //     return ResponseEntity.ok(commentaires);
+    // }
 
     /**
      * Créer ou modifier la synthèse d'un dossier
      * POST /api/v1/cotems/mes-dossiers/{demandeId}/synthese
      */
-    @PostMapping("/{demandeId}/synthese")
-    @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
-    public ResponseEntity<CommentaireResponse> creerOuModifierSynthese(
-            @PathVariable UUID demandeId,
-            @Valid @RequestBody CommentaireRequest request,
-            @RequestHeader("Authorization") String token) {
+    // @PostMapping("/{demandeId}/synthese")
+    // @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
+    // public ResponseEntity<CommentaireResponse> creerOuModifierSynthese(
+    //         @PathVariable UUID demandeId,
+    //         @Valid @RequestBody CommentaireRequest request,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        CommentaireResponse synthese = commentaireService.creerOuModifierSynthese(demandeId, request, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     CommentaireResponse synthese = commentaireService.creerOuModifierSynthese(demandeId, request, userId);
 
-        return ResponseEntity.ok(synthese);
-    }
+    //     return ResponseEntity.ok(synthese);
+    // }
 
     /**
      * Récupérer la synthèse d'un dossier
      * GET /api/v1/cotems/mes-dossiers/{demandeId}/synthese
      * Retourne 200 OK avec la synthèse ou null si elle n'existe pas encore
      */
-    @GetMapping("/{demandeId}/synthese")
-    @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
-    public ResponseEntity<CommentaireResponse> getSynthese(
-            @PathVariable UUID demandeId,
-            @RequestHeader("Authorization") String token) {
+    // @GetMapping("/{demandeId}/synthese")
+    // @PreAuthorize("hasAnyRole('ADMIN_DGPS', 'UTILISATEUR_COTEMS', 'VALIDATEUR_AGREMENT')")
+    // public ResponseEntity<CommentaireResponse> getSynthese(
+    //         @PathVariable UUID demandeId,
+    //         @RequestHeader("Authorization") String token) {
 
-        UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
-        Optional<CommentaireResponse> synthese = commentaireService.getSynthese(demandeId, userId);
+    //     UUID userId = jwtTokenProvider.getUserIdFromToken(token.replace("Bearer ", ""));
+    //     Optional<CommentaireResponse> synthese = commentaireService.getSynthese(demandeId, userId);
 
-        // Retourner 200 OK avec la synthèse ou null (au lieu de 404)
-        return ResponseEntity.ok(synthese.orElse(null));
-    }
+    //     // Retourner 200 OK avec la synthèse ou null (au lieu de 404)
+    //     return ResponseEntity.ok(synthese.orElse(null));
+    // }
 
     /**
      * Approuver une demande (réservé à l'utilisateur qui peut faire la synthèse)

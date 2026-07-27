@@ -31,11 +31,11 @@ public class DashboardController {
      * 
      * @return Snapshot complet des statistiques principales
      */
-    @GetMapping("/stats")
-    public ResponseEntity<DashboardStatsResponse> getStatistiquesGlobales() {
-        DashboardStatsResponse stats = dashboardService.getStatistiquesGlobales();
-        return ResponseEntity.ok(stats);
-    }
+    // @GetMapping("/stats")
+    // public ResponseEntity<DashboardStatsResponse> getStatistiquesGlobales() {
+    //     DashboardStatsResponse stats = dashboardService.getStatistiquesGlobales();
+    //     return ResponseEntity.ok(stats);
+    // }
 
     /**
      * GET /api/v1/dashboard/repartition-geographique
@@ -43,11 +43,11 @@ public class DashboardController {
      * 
      * @return Répartition par région, province et commune
      */
-    @GetMapping("/repartition-geographique")
-    public ResponseEntity<RepartitionGeographiqueResponse> getRepartitionGeographique() {
-        RepartitionGeographiqueResponse repartition = dashboardService.getRepartitionGeographique();
-        return ResponseEntity.ok(repartition);
-    }
+    // @GetMapping("/repartition-geographique")
+    // public ResponseEntity<RepartitionGeographiqueResponse> getRepartitionGeographique() {
+    //     RepartitionGeographiqueResponse repartition = dashboardService.getRepartitionGeographique();
+    //     return ResponseEntity.ok(repartition);
+    // }
 
     /**
      * GET /api/v1/dashboard/stats-financieres
@@ -55,9 +55,9 @@ public class DashboardController {
      * 
      * @return Statistiques financières complètes
      */
-    @GetMapping("/stats-financieres")
-    public ResponseEntity<StatsFinancieresResponse> getStatistiquesFinancieres() {
-        StatsFinancieresResponse stats = dashboardService.getStatistiquesFinancieres();
-        return ResponseEntity.ok(stats);
-    }
+    // @GetMapping("/stats-financieres")
+    // public ResponseEntity<StatsFinancieresResponse> getStatistiquesFinancieres() {
+    //     StatsFinancieresResponse stats = dashboardService.getStatistiquesFinancieres();
+    //     return ResponseEntity.ok(stats);
+    // }
 }
