@@ -19,19 +19,19 @@ public class ParametreController {
         this.paramService = paramService;
     }
 
-    @PostMapping
-    public ResponseEntity<ParametreSysteme> createParametre(@RequestBody ParametreSysteme param, HttpServletRequest request) {
-        ParametreSysteme saved = paramService.createParametre(param, request.getRemoteAddr());
-        return ResponseEntity.ok(saved);
-    }
+    // @PostMapping
+    // public ResponseEntity<ParametreSysteme> createParametre(@RequestBody ParametreSysteme param, HttpServletRequest request) {
+    //     ParametreSysteme saved = paramService.createParametre(param, request.getRemoteAddr());
+    //     return ResponseEntity.ok(saved);
+    // }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ParametreSysteme> getParametre(@PathVariable UUID id) {
-        return ResponseEntity.ok(paramService.getParametreById(id));
-    }
+    // @GetMapping("/{id}")
+    // public ResponseEntity<ParametreSysteme> getParametre(@PathVariable UUID id) {
+    //     return ResponseEntity.ok(paramService.getParametreById(id));
+    // }
 
-    @GetMapping
-    public ResponseEntity<List<ParametreSysteme>> getAllParametres() {
-        return ResponseEntity.ok(paramService.getAllParametres());
-    }
+    // @GetMapping
+    // public ResponseEntity<List<ParametreSysteme>> getAllParametres() {
+    //     return ResponseEntity.ok(paramService.getAllParametres());
+    // }
 }

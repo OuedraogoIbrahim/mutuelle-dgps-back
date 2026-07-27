@@ -26,6 +26,7 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/api/v1/mutuelles/actualites")
+@PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE')")
 public class ActualiteController {
 
     private final ActualiteService actualiteService;
@@ -42,7 +43,6 @@ public class ActualiteController {
      * Récupère toutes les actualités de la mutuelle
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE', 'AGENT_MUTUELLE')")
     public ResponseEntity<Page<ActualiteDTO>> getActualites(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -62,7 +62,6 @@ public class ActualiteController {
      * Récupère une actualité par ID
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE', 'AGENT_MUTUELLE')")
     public ResponseEntity<ActualiteDTO> getActualite(@PathVariable UUID id) {
         UUID mutuelleId = authenticationHelper.requireMutuelleId();
         ActualiteDTO actualite = actualiteService.getActualite(mutuelleId, id);
@@ -73,7 +72,6 @@ public class ActualiteController {
      * Crée une nouvelle actualité avec image
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE')")
     public ResponseEntity<ActualiteDTO> createActualite(
             @RequestPart("actualite") String actualiteJson,
             @RequestPart(value = "image", required = false) MultipartFile image) {
@@ -96,7 +94,6 @@ public class ActualiteController {
      * Met à jour une actualité (sans changer l'image)
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE')")
     public ResponseEntity<ActualiteDTO> updateActualite(
             @PathVariable UUID id,
             @Valid @RequestBody ActualiteUpdateDTO updateDTO) {
@@ -110,7 +107,6 @@ public class ActualiteController {
      * Met à jour l'image d'une actualité
      */
     @PutMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE')")
     public ResponseEntity<ActualiteDTO> updateActualiteImage(
             @PathVariable UUID id,
             @RequestPart("image") MultipartFile image) {
@@ -124,7 +120,6 @@ public class ActualiteController {
      * Supprime une actualité
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE')")
     public ResponseEntity<Void> deleteActualite(@PathVariable UUID id) {
         UUID mutuelleId = authenticationHelper.requireMutuelleId();
         actualiteService.deleteActualite(mutuelleId, id);
@@ -135,7 +130,6 @@ public class ActualiteController {
      * Soumet une actualité (change le statut de BROUILLON à SOUMIS)
      */
     @PostMapping("/{id}/soumettre")
-    @PreAuthorize("hasAnyRole('GESTIONNAIRE_MUTUELLE', 'RESPONSABLE_MUTUELLE', 'ADMIN_MUTUELLE')")
     public ResponseEntity<ActualiteDTO> soumettreActualite(@PathVariable UUID id) {
         UUID mutuelleId = authenticationHelper.requireMutuelleId();
         ActualiteDTO soumise = actualiteService.soumettreActualite(mutuelleId, id);

@@ -98,23 +98,23 @@ public class DocumentController {
         return ResponseEntity.ok(documents);
     }
 
-    @GetMapping("/statut/{statut}")
-    public ResponseEntity<List<DocumentDTO>> getDocumentsByStatut(@PathVariable StatutDocument statut) {
-        List<DocumentDTO> documents = documentService.getDocumentsByStatut(statut);
-        return ResponseEntity.ok(documents);
-    }
+    // @GetMapping("/statut/{statut}")
+    // public ResponseEntity<List<DocumentDTO>> getDocumentsByStatut(@PathVariable StatutDocument statut) {
+    //     List<DocumentDTO> documents = documentService.getDocumentsByStatut(statut);
+    //     return ResponseEntity.ok(documents);
+    // }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<DocumentDTO>> getDocumentsByUser(@PathVariable UUID userId) {
-        List<DocumentDTO> documents = documentService.getDocumentsByUser(userId);
-        return ResponseEntity.ok(documents);
-    }
+    // @GetMapping("/user/{userId}")
+    // public ResponseEntity<List<DocumentDTO>> getDocumentsByUser(@PathVariable UUID userId) {
+    //     List<DocumentDTO> documents = documentService.getDocumentsByUser(userId);
+    //     return ResponseEntity.ok(documents);
+    // }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<DocumentDTO>> searchDocuments(@RequestParam String titre) {
-        List<DocumentDTO> documents = documentService.searchDocuments(titre);
-        return ResponseEntity.ok(documents);
-    }
+    // @GetMapping("/search")
+    // public ResponseEntity<List<DocumentDTO>> searchDocuments(@RequestParam String titre) {
+    //     List<DocumentDTO> documents = documentService.searchDocuments(titre);
+    //     return ResponseEntity.ok(documents);
+    // }
 
     @PutMapping("/{id}")
     public ResponseEntity<DocumentDTO> updateDocument(

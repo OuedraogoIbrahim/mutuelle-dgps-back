@@ -78,6 +78,7 @@ public class OrganisationsController {
      * GET /api/v1/organisations/mutuelles?abbreviation=AMU
      */
     @GetMapping("/mutuelles")
+    @PreAuthorize("hasAnyRole('UTILISATEUR_FEDERATION', 'UTILISATEUR_UNION')")
     public ResponseEntity<?> getMutuelles(
             @RequestParam(required = false) String nom,
             @RequestParam(required = false) String abbreviation) {
@@ -85,24 +86,7 @@ public class OrganisationsController {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
             String roleName = user.getRole().getNom();
-
-            // Vérifier que le rôle est valide
-            if (!("UTILISATEUR_FEDERATION".equals(roleName)
-                    || "UTILISATEUR_UNION".equals(roleName)
-                    || "UTILISATEUR_STRUCTURE_APPUI".equals(roleName))) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Ce rôle n'a pas accès à cette fonctionnalité",
-                        "error", "FORBIDDEN"));
-            }
 
             // Récupérer les mutuelles
             List<Mutuelle> mutuelles = organisationsService.getMutuellespourOrganisation(user, nom, abbreviation);
@@ -152,29 +136,11 @@ public class OrganisationsController {
      * GET /api/v1/organisations/mutuelles/{id}
      */
     @GetMapping("/mutuelles/{id}")
+    @PreAuthorize("hasAnyRole('UTILISATEUR_FEDERATION', 'UTILISATEUR_UNION')")
     public ResponseEntity<?> getMutuelleDetail(@PathVariable UUID id) {
         try {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
-            String roleName = user.getRole().getNom();
-
-            // Vérifier que le rôle est valide
-            if (!("UTILISATEUR_FEDERATION".equals(roleName)
-                    || "UTILISATEUR_UNION".equals(roleName)
-                    || "UTILISATEUR_STRUCTURE_APPUI".equals(roleName))) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Ce rôle n'a pas accès à cette fonctionnalité",
-                        "error", "FORBIDDEN"));
-            }
 
             // Vérifier que la mutuelle appartient à l'organisation de l'utilisateur
             List<Mutuelle> mutuellesToUser = organisationsService.getMutuellespourOrganisation(user, null, null);
@@ -262,22 +228,7 @@ public class OrganisationsController {
         try {
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
             String roleName = user.getRole().getNom();
-
-            // Vérifier que le rôle est valide
-            if (!("UTILISATEUR_FEDERATION".equals(roleName) || "UTILISATEUR_UNION".equals(roleName))) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Ce rôle n'a pas accès à cette fonctionnalité",
-                        "error", "FORBIDDEN"));
-            }
 
             // Récupérer la demande selon le rôle
             if ("UTILISATEUR_FEDERATION".equals(roleName)) {
@@ -354,22 +305,7 @@ public class OrganisationsController {
         try {
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
             String roleName = user.getRole().getNom();
-
-            // Vérifier que le rôle est valide
-            if (!("UTILISATEUR_FEDERATION".equals(roleName) || "UTILISATEUR_UNION".equals(roleName))) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Ce rôle n'a pas accès à cette fonctionnalité",
-                        "error", "FORBIDDEN"));
-            }
 
             // Soumettre la demande selon le rôle
             if ("UTILISATEUR_FEDERATION".equals(roleName)) {

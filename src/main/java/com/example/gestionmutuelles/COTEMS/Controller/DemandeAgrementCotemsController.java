@@ -119,50 +119,50 @@ public class DemandeAgrementCotemsController {
      * Approuver une demande d'agrément et créer la mutuelle
      * Réservé au SECRETARIAT_COTEMS uniquement
      */
-    @PostMapping("/{id}/approuver")
-    @PreAuthorize("hasRole('SECRETARIAT_COTEMS')")
-    public ResponseEntity<Map<String, Object>> approuverDemande(
-            @PathVariable UUID id,
-            @Valid @RequestBody ApprouverDemandeRequest request) {
-        try {
-            // Récupérer l'utilisateur connecté depuis le SecurityContext
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            User cotemsUser = (User) authentication.getPrincipal();
+    // @PostMapping("/{id}/approuver")
+    // @PreAuthorize("hasRole('SECRETARIAT_COTEMS')")
+    // public ResponseEntity<Map<String, Object>> approuverDemande(
+    //         @PathVariable UUID id,
+    //         @Valid @RequestBody ApprouverDemandeRequest request) {
+    //     try {
+    //         // Récupérer l'utilisateur connecté depuis le SecurityContext
+    //         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    //         User cotemsUser = (User) authentication.getPrincipal();
 
-            // Convertir le DTO COTEMS en DTO DemandeAgrement
-            com.example.gestionmutuelles.Gestion_des_Mutuelles.DemandeAgrement.DTO.ApprouverDemandeRequest serviceRequest = new com.example.gestionmutuelles.Gestion_des_Mutuelles.DemandeAgrement.DTO.ApprouverDemandeRequest();
-            serviceRequest.setCommentaireAdmin(request.getCommentaireAdmin());
+    //         // Convertir le DTO COTEMS en DTO DemandeAgrement
+    //         com.example.gestionmutuelles.Gestion_des_Mutuelles.DemandeAgrement.DTO.ApprouverDemandeRequest serviceRequest = new com.example.gestionmutuelles.Gestion_des_Mutuelles.DemandeAgrement.DTO.ApprouverDemandeRequest();
+    //         serviceRequest.setCommentaireAdmin(request.getCommentaireAdmin());
 
-            DemandeAgrementResponse response = demandeAgrementService.approuverDemande(
-                    id, cotemsUser.getId(), serviceRequest);
+    //         DemandeAgrementResponse response = demandeAgrementService.approuverDemande(
+    //                 id, cotemsUser.getId(), serviceRequest);
 
-            Map<String, Object> result = new HashMap<>();
-            result.put("success", true);
-            result.put("message", "Demande approuvée avec succès. La mutuelle a été créée.");
-            result.put("data", response);
+    //         Map<String, Object> result = new HashMap<>();
+    //         result.put("success", true);
+    //         result.put("message", "Demande approuvée avec succès. La mutuelle a été créée.");
+    //         result.put("data", response);
 
-            return ResponseEntity.ok(result);
+    //         return ResponseEntity.ok(result);
 
-        } catch (IllegalArgumentException e) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("success", false);
-            error.put("message", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    //     } catch (IllegalArgumentException e) {
+    //         Map<String, Object> error = new HashMap<>();
+    //         error.put("success", false);
+    //         error.put("message", e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
 
-        } catch (IllegalStateException e) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("success", false);
-            error.put("message", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    //     } catch (IllegalStateException e) {
+    //         Map<String, Object> error = new HashMap<>();
+    //         error.put("success", false);
+    //         error.put("message", e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
 
-        } catch (Exception e) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("success", false);
-            error.put("message", "Erreur lors de l'approbation de la demande");
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-        }
-    }
+    //     } catch (Exception e) {
+    //         Map<String, Object> error = new HashMap<>();
+    //         error.put("success", false);
+    //         error.put("message", "Erreur lors de l'approbation de la demande");
+    //         error.put("error", e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    //     }
+    // }
 
     /**
      * Rejeter une demande d'agrément

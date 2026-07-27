@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +38,7 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/api/v1/organisations/actualites")
+@PreAuthorize("hasAnyRole('UTILISATEUR_FEDERATION', 'UTILISATEUR_UNION','UTILISATEUR_STRUCTURE_APPUI')")
 public class OrganisationsActualiteController {
 
     private final OrganisationsActualiteService actualiteService;
@@ -61,13 +63,6 @@ public class OrganisationsActualiteController {
         try {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
 
             String roleName = user.getRole().getNom();
             TypeSoumettant typeSoumettant = null;
@@ -134,13 +129,6 @@ public class OrganisationsActualiteController {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
             String roleName = user.getRole().getNom();
             TypeSoumettant typeSoumettant = null;
             UUID soumettantId = null;
@@ -204,13 +192,6 @@ public class OrganisationsActualiteController {
         try {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
 
             String roleName = user.getRole().getNom();
             UUID soumettantId = null;
@@ -282,13 +263,6 @@ public class OrganisationsActualiteController {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
-
             String roleName = user.getRole().getNom();
             UUID soumettantId = null;
 
@@ -347,13 +321,6 @@ public class OrganisationsActualiteController {
         try {
             // Récupérer l'utilisateur connecté
             User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-            if (user == null || user.getRole() == null) {
-                return ResponseEntity.status(403).body(Map.of(
-                        "success", false,
-                        "message", "Utilisateur non authentifié",
-                        "error", "UNAUTHORIZED"));
-            }
 
             String roleName = user.getRole().getNom();
             UUID soumettantId = null;

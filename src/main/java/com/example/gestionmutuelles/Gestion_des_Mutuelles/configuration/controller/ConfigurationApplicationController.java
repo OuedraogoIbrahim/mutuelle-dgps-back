@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/v1/configuration")
+@PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_DGPS')")
 public class ConfigurationApplicationController {
 
     private final ConfigurationApplicationService configurationService;
@@ -22,7 +23,7 @@ public class ConfigurationApplicationController {
 
     /**
      * Récupère la configuration globale de l'application
-     * Accessible par tous les utilisateurs authentifiés
+     * Accessible uniquement par les administrateurs
      */
     @GetMapping
     public ResponseEntity<ConfigurationResponse> getConfiguration() {
@@ -35,7 +36,6 @@ public class ConfigurationApplicationController {
      * Accessible uniquement par les administrateurs
      */
     @PutMapping
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_DGPS')")
     public ResponseEntity<ConfigurationResponse> updateConfiguration(
             @RequestBody ConfigurationUpdateRequest request) {
         ConfigurationResponse updated = configurationService.updateConfiguration(request);
