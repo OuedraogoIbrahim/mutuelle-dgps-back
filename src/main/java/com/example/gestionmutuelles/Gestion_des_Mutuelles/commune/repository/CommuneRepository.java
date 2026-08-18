@@ -11,5 +11,8 @@ public interface CommuneRepository extends JpaRepository<Commune, UUID> {
 
     Optional<Commune> findByNom(String nom);
 
+    Optional<Commune> findByCode(String code);
+
     long countByProvinceId(UUID provinceId);
 }
+

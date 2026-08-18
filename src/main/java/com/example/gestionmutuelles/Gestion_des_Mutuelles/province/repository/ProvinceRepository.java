@@ -13,5 +13,7 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
 
     Optional<Province> findByNom(String nom);
 
+    Optional<Province> findByCode(String code);
+
     long countByRegionId(UUID regionId);
 }

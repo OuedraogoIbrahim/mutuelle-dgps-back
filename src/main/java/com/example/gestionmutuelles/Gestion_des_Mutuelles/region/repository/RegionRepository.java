@@ -13,4 +13,6 @@ public interface RegionRepository extends JpaRepository<Region, UUID> {
     boolean existsByNom(String nom);
 
     Optional<Region> findByNom(String nom);
+
+    Optional<Region> findByCode(String code);
 }

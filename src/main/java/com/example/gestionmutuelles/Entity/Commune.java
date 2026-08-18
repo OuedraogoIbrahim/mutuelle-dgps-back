@@ -19,7 +19,7 @@ public class Commune {
     @Column(nullable = false, unique = true)
     private String nom;
 
-    @Column(nullable = true, length = 50)
+    @Column(nullable = true, unique = true, length = 50)
     private String code;
 
     @ManyToOne(fetch = FetchType.LAZY)

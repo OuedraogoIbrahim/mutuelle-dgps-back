@@ -48,6 +48,23 @@ public class CotisationService {
     @Autowired
     private PackRepository packRepository;
 
+    private static class TarificationCotisationResult {
+        private final BigDecimal montantPaye;
+        private final BigDecimal fraisSupplementaires;
+        private final Boolean fraisSupplementairesAppliques;
+        private final Integer nombreMaxMembres;
+        private final Long nombreMembresPrisEnCompte;
+
+        private TarificationCotisationResult(BigDecimal montantPaye, BigDecimal fraisSupplementaires,
+                Boolean fraisSupplementairesAppliques, Integer nombreMaxMembres, Long nombreMembresPrisEnCompte) {
+            this.montantPaye = montantPaye;
+            this.fraisSupplementaires = fraisSupplementaires;
+            this.fraisSupplementairesAppliques = fraisSupplementairesAppliques;
+            this.nombreMaxMembres = nombreMaxMembres;
+            this.nombreMembresPrisEnCompte = nombreMembresPrisEnCompte;
+        }
+    }
+
     @Transactional
     public CotisationDTO creerCotisation(UUID mutuelleId, CotisationCreateDTO dto) {
         // Validation : exactement un des deux (adherent ou personne à charge) doit être
@@ -108,6 +125,7 @@ public class CotisationService {
         Cotisation cotisation = new Cotisation();
         UUID systemeAdhesionId;
         String systemeAdhesionNom;
+        UUID adherentPrincipalId;
 
         // Sous-cas 1 : Cotisation pour un adhérent
         if (dto.getAdherentId() != null) {
@@ -120,6 +138,7 @@ public class CotisationService {
             }
 
             cotisation.setAdherent(adherent);
+            adherentPrincipalId = adherent.getId();
             systemeAdhesionId = adherent.getSystemeAdhesionId();
 
             // Récupérer le nom du système d'adhésion
@@ -142,6 +161,7 @@ public class CotisationService {
             // Pour une personne à charge, on prend le système d'adhésion de l'adhérent
             // parent
             Adherent adherentParent = personneACharge.getAdherent();
+            adherentPrincipalId = adherentParent.getId();
             systemeAdhesionId = adherentParent.getSystemeAdhesionId();
 
             // Récupérer le nom du système d'adhésion
@@ -150,12 +170,19 @@ public class CotisationService {
             systemeAdhesionNom = systeme.getLibelle();
         }
 
+        TarificationCotisationResult tarification = calculerTarificationCotisation(
+                mutuelleId,
+                systemeAdhesionId,
+                adherentPrincipalId,
+                annee,
+                montantCotisation);
+
         // Remplir les informations communes
         cotisation.setSystemeAdhesionId(systemeAdhesionId);
         cotisation.setSystemeAdhesionNom(systemeAdhesionNom);
         cotisation.setAnnee(annee); // Année extraite de dateCotisation
         cotisation.setMontantCotisation(montantCotisation); // Depuis la mutuelle ou le pack
-        cotisation.setMontantPaye(montantCotisation); // Montant payé = montant cotisation (paiement complet)
+        cotisation.setMontantPaye(tarification.montantPaye); // Montant payé avec supplément éventuel
         cotisation.setEstStandard(estStandard); // true si pas de pack, false si pack
         cotisation.setPackId(packId); // null si pas de pack, UUID du pack sinon
 
@@ -178,8 +205,8 @@ public class CotisationService {
         // payé
         cotisation.setParrainId(dto.getParrainId());
 
-        Cotisation saved = cotisationRepository.save(cotisation);
-        return toDTO(cotisationRepository.findActiveById(saved.getId()).orElseThrow());
+        Cotisation saved = cotisationRepository.saveAndFlush(cotisation);
+        return toDTO(cotisationRepository.findActiveById(saved.getId()).orElseThrow(), tarification);
     }
 
     public CotisationDTO getCotisationById(UUID mutuelleId, UUID id) {
@@ -227,7 +254,53 @@ public class CotisationService {
         return cotisations.map(this::toDTO);
     }
 
+    private TarificationCotisationResult calculerTarificationCotisation(UUID mutuelleId, UUID systemeAdhesionId,
+            UUID adherentId, Integer annee, BigDecimal montantBase) {
+        if (systemeAdhesionId == null) {
+            throw new IllegalStateException("L'adhérent n'a pas de système d'adhésion configuré");
+        }
+
+        SystemeAdhesion systeme = systemeAdhesionRepository.findById(systemeAdhesionId)
+                .orElseThrow(() -> new RuntimeException("Système d'adhésion non trouvé"));
+
+        int nombreMaxMembres = systeme.getNombreMaxMembres() != null && systeme.getNombreMaxMembres() > 0
+                ? systeme.getNombreMaxMembres()
+                : 1;
+
+        long nombreCotisationsPayees = cotisationRepository.countCotisationsPayeesByAdherentAndAnnee(adherentId,
+                annee);
+
+        BigDecimal fraisSupplementaires = BigDecimal.ZERO;
+        boolean fraisSupplementairesAppliques = false;
+        BigDecimal montantPaye = montantBase;
+
+        if (nombreCotisationsPayees >= nombreMaxMembres) {
+            BigDecimal montantCotisationMutuelle = mutuelleRepository.findById(mutuelleId)
+                    .orElseThrow(() -> new RuntimeException("Mutuelle non trouvée"))
+                    .getMontantCotisation();
+
+            if (montantCotisationMutuelle == null) {
+                montantCotisationMutuelle = BigDecimal.ZERO;
+            }
+
+            fraisSupplementaires = montantCotisationMutuelle;
+            fraisSupplementairesAppliques = true;
+            montantPaye = montantBase.add(montantCotisationMutuelle);
+        }
+
+        return new TarificationCotisationResult(
+                montantPaye,
+                fraisSupplementaires,
+                fraisSupplementairesAppliques,
+                nombreMaxMembres,
+                nombreCotisationsPayees);
+    }
+
     private CotisationDTO toDTO(Cotisation cotisation) {
+        return toDTO(cotisation, null);
+    }
+
+    private CotisationDTO toDTO(Cotisation cotisation, TarificationCotisationResult tarification) {
         CotisationDTO dto = new CotisationDTO();
         dto.setId(cotisation.getId());
         dto.setSystemeAdhesionId(cotisation.getSystemeAdhesionId());
@@ -235,6 +308,22 @@ public class CotisationService {
         dto.setAnnee(cotisation.getAnnee());
         dto.setMontantCotisation(cotisation.getMontantCotisation());
         dto.setMontantPaye(cotisation.getMontantPaye());
+        if (tarification != null) {
+            dto.setFraisSupplementaires(tarification.fraisSupplementaires);
+            dto.setFraisSupplementairesAppliques(tarification.fraisSupplementairesAppliques);
+            dto.setNombreMaxMembres(tarification.nombreMaxMembres);
+            dto.setNombreMembresPrisEnCompte(tarification.nombreMembresPrisEnCompte);
+        } else {
+            BigDecimal fraisSupplementaires = cotisation.getMontantPaye() != null
+                    && cotisation.getMontantCotisation() != null
+                            ? cotisation.getMontantPaye().subtract(cotisation.getMontantCotisation())
+                            : null;
+            if (fraisSupplementaires != null && fraisSupplementaires.signum() < 0) {
+                fraisSupplementaires = BigDecimal.ZERO;
+            }
+            dto.setFraisSupplementaires(fraisSupplementaires);
+            dto.setFraisSupplementairesAppliques(fraisSupplementaires != null && fraisSupplementaires.signum() > 0);
+        }
         dto.setDatePaiement(cotisation.getDatePaiement());
         dto.setDateDebutSoins(cotisation.getDateDebutSoins());
         dto.setStatut(cotisation.getStatut());
@@ -403,6 +492,7 @@ public class CotisationService {
         Cotisation cotisation = new Cotisation();
         UUID systemeAdhesionId;
         String systemeAdhesionNom;
+        UUID adherentPrincipalId;
 
         // Sous-cas 1 : Cotisation pour un adhérent
         if (dto.getAdherentId() != null) {
@@ -414,6 +504,7 @@ public class CotisationService {
             }
 
             cotisation.setAdherent(adherent);
+            adherentPrincipalId = adherent.getId();
             systemeAdhesionId = adherent.getSystemeAdhesionId();
 
             SystemeAdhesion systeme = systemeAdhesionRepository.findById(systemeAdhesionId)
@@ -431,6 +522,7 @@ public class CotisationService {
 
             cotisation.setPersonneACharge(personneACharge);
             Adherent adherentParent = personneACharge.getAdherent();
+            adherentPrincipalId = adherentParent.getId();
             systemeAdhesionId = adherentParent.getSystemeAdhesionId();
 
             SystemeAdhesion systeme = systemeAdhesionRepository.findById(systemeAdhesionId)
@@ -438,12 +530,19 @@ public class CotisationService {
             systemeAdhesionNom = systeme.getLibelle();
         }
 
+        TarificationCotisationResult tarification = calculerTarificationCotisation(
+                mutuelleId,
+                systemeAdhesionId,
+                adherentPrincipalId,
+                annee,
+                dto.getMontantPaye());
+
         // Remplir les informations communes
         cotisation.setSystemeAdhesionId(systemeAdhesionId);
         cotisation.setSystemeAdhesionNom(systemeAdhesionNom);
         cotisation.setAnnee(annee);
         cotisation.setMontantCotisation(montantCotisation); // Montant du pack ou de la mutuelle
-        cotisation.setMontantPaye(dto.getMontantPaye()); // Montant réel payé par le parrain (fourni par frontend)
+        cotisation.setMontantPaye(tarification.montantPaye); // Montant réel payé avec supplément éventuel
         cotisation.setEstStandard(estStandard); // true si pas de pack, false si pack
         cotisation.setPackId(packId); // null si pas de pack, UUID du pack sinon
 
@@ -462,8 +561,8 @@ public class CotisationService {
         // Parrain ID (OBLIGATOIRE pour ce type de paiement)
         cotisation.setParrainId(dto.getParrainId());
 
-        Cotisation saved = cotisationRepository.save(cotisation);
-        return toDTO(cotisationRepository.findActiveById(saved.getId()).orElseThrow());
+        Cotisation saved = cotisationRepository.saveAndFlush(cotisation);
+        return toDTO(cotisationRepository.findActiveById(saved.getId()).orElseThrow(), tarification);
     }
 
     /**

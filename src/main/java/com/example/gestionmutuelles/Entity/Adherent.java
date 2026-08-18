@@ -38,7 +38,7 @@ public class Adherent {
 
     private String profession;
 
-    @Column(length = 15)
+    @Column(length = 30)
     private String telephone;
 
     private String email;

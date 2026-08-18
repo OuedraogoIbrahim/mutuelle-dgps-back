@@ -19,6 +19,10 @@ public class CotisationDTO {
     private Integer annee;
     private BigDecimal montantCotisation;
     private BigDecimal montantPaye;
+    private BigDecimal fraisSupplementaires;
+    private Boolean fraisSupplementairesAppliques;
+    private Integer nombreMaxMembres;
+    private Long nombreMembresPrisEnCompte;
     private LocalDateTime datePaiement;
     private LocalDateTime dateDebutSoins;
     private String statut;
@@ -135,6 +139,38 @@ public class CotisationDTO {
 
     public void setMontantPaye(BigDecimal montantPaye) {
         this.montantPaye = montantPaye;
+    }
+
+    public BigDecimal getFraisSupplementaires() {
+        return fraisSupplementaires;
+    }
+
+    public void setFraisSupplementaires(BigDecimal fraisSupplementaires) {
+        this.fraisSupplementaires = fraisSupplementaires;
+    }
+
+    public Boolean getFraisSupplementairesAppliques() {
+        return fraisSupplementairesAppliques;
+    }
+
+    public void setFraisSupplementairesAppliques(Boolean fraisSupplementairesAppliques) {
+        this.fraisSupplementairesAppliques = fraisSupplementairesAppliques;
+    }
+
+    public Integer getNombreMaxMembres() {
+        return nombreMaxMembres;
+    }
+
+    public void setNombreMaxMembres(Integer nombreMaxMembres) {
+        this.nombreMaxMembres = nombreMaxMembres;
+    }
+
+    public Long getNombreMembresPrisEnCompte() {
+        return nombreMembresPrisEnCompte;
+    }
+
+    public void setNombreMembresPrisEnCompte(Long nombreMembresPrisEnCompte) {
+        this.nombreMembresPrisEnCompte = nombreMembresPrisEnCompte;
     }
 
     public LocalDateTime getDatePaiement() {

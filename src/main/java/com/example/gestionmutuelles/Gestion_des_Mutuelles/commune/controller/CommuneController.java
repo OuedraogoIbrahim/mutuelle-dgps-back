@@ -2,6 +2,7 @@ package com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.controller;
 
 import com.example.gestionmutuelles.Entity.User;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.dto.CommuneCreateRequest;
+import com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.dto.CommuneImportResponse;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.dto.CommuneResponse;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.dto.CommuneUpdateRequest;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.commune.service.CommuneService;
@@ -10,10 +11,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -185,6 +190,63 @@ public class CommuneController {
                     "error", "SERVER_ERROR",
                     "exceptionType", e.getClass().getSimpleName(),
                     "stackTrace", e.getStackTrace().length > 0 ? e.getStackTrace()[0].toString() : "N/A"));
+        }
+    }
+
+    @GetMapping("/export/excel")
+    public ResponseEntity<byte[]> exporterExcel() {
+        try {
+            User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            String roleName = currentUser.getRole().getNom();
+
+            if (!"SUPER_ADMIN".equals(roleName) && !"ADMIN_DGPS".equals(roleName)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
+            byte[] excelBytes = service.exporterCommunesEnExcel();
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+            headers.setContentDisposition(ContentDisposition.attachment().filename("communes.xlsx").build());
+            return new ResponseEntity<>(excelBytes, headers, HttpStatus.OK);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @PostMapping("/import/excel")
+    public ResponseEntity<?> importerExcel(@RequestParam("file") MultipartFile file) {
+        try {
+            User currentUser = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            String roleName = currentUser.getRole().getNom();
+
+            if (!"SUPER_ADMIN".equals(roleName) && !"ADMIN_DGPS".equals(roleName)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                        "success", false,
+                        "message", "Vous n'avez pas les permissions nécessaires pour importer des communes.",
+                        "error", "FORBIDDEN",
+                        "currentRole", roleName));
+            }
+
+            CommuneImportResponse response = service.importerCommunesDepuisExcel(file);
+            return ResponseEntity.ok(Map.of(
+                    "success", response.isSuccess(),
+                    "message", response.getMessage(),
+                    "createdCount", response.getCreatedCount(),
+                    "updatedCount", response.getUpdatedCount(),
+                    "skippedCount", response.getSkippedCount(),
+                    "errors", response.getErrors()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage(),
+                    "error", "VALIDATION_ERROR"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "Erreur serveur lors de l'import Excel des communes: " + e.getMessage(),
+                    "error", "SERVER_ERROR",
+                    "exceptionType", e.getClass().getSimpleName()));
         }
     }
 }

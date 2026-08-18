@@ -4,15 +4,27 @@ import com.example.gestionmutuelles.Entity.Region;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.mutuelle.repository.MutuelleRepository;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.province.repository.ProvinceRepository;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.region.dto.RegionCreateRequest;
+import com.example.gestionmutuelles.Gestion_des_Mutuelles.region.dto.RegionImportResponse;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.region.dto.RegionResponse;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.region.dto.RegionUpdateRequest;
 import com.example.gestionmutuelles.Gestion_des_Mutuelles.region.repository.RegionRepository;
 import com.example.gestionmutuelles.exception.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -107,6 +119,136 @@ public class RegionServiceImpl implements RegionService {
         repository.delete(region);
     }
 
+    @Override
+    public byte[] exporterRegionsEnExcel() {
+        List<Region> regions = repository.findAll();
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Regions");
+
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue("nom");
+            headerRow.createCell(1).setCellValue("code");
+
+            int rowIndex = 1;
+            for (Region region : regions) {
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(safeString(region.getNom()));
+                row.createCell(1).setCellValue(safeString(region.getCode()));
+            }
+
+            sheet.autoSizeColumn(0);
+            sheet.autoSizeColumn(1);
+            workbook.write(outputStream);
+            return outputStream.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible d'exporter les régions vers Excel", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public RegionImportResponse importerRegionsDepuisExcel(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Le fichier Excel est requis");
+        }
+
+        try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
+            Sheet sheet = workbook.getSheetAt(0);
+            if (sheet == null) {
+                throw new IllegalArgumentException("Le fichier Excel ne contient pas de feuille valide");
+            }
+
+            Row headerRow = sheet.getRow(0);
+            if (headerRow == null) {
+                throw new IllegalArgumentException("Le fichier Excel ne contient pas d'en-tête");
+            }
+
+            Map<String, Integer> headers = new HashMap<>();
+            for (int i = 0; i <= headerRow.getLastCellNum(); i++) {
+                String headerName = getCellValueAsString(headerRow.getCell(i));
+                if (headerName != null && !headerName.isBlank()) {
+                    headers.put(headerName.trim().toLowerCase(), i);
+                }
+            }
+
+            if (!headers.containsKey("nom")) {
+                throw new IllegalArgumentException("Le fichier doit contenir une colonne 'nom'");
+            }
+            if (!headers.containsKey("code")) {
+                throw new IllegalArgumentException("Le fichier doit contenir une colonne 'code'");
+            }
+
+            int createdCount = 0;
+            int updatedCount = 0;
+            int skippedCount = 0;
+            List<String> errors = new ArrayList<>();
+
+            for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+                Row row = sheet.getRow(rowIndex);
+                if (row == null) {
+                    continue;
+                }
+
+                String nom = getCellValueAsString(row.getCell(headers.get("nom")));
+                String code = getCellValueAsString(row.getCell(headers.get("code")));
+
+                if (nom == null || nom.isBlank()) {
+                    skippedCount++;
+                    errors.add("Ligne " + (rowIndex + 1) + " : le nom est obligatoire");
+                    continue;
+                }
+
+                if (code == null || code.isBlank()) {
+                    skippedCount++;
+                    errors.add("Ligne " + (rowIndex + 1) + " : le code est obligatoire");
+                    continue;
+                }
+
+                Region existingRegion = repository.findByNom(nom.trim()).orElse(null);
+                if (existingRegion == null) {
+                    existingRegion = repository.findByCode(code.trim()).orElse(null);
+                }
+
+                if (existingRegion != null) {
+                    boolean changed = false;
+                    if (!Objects.equals(existingRegion.getNom(), nom.trim())) {
+                        existingRegion.setNom(nom.trim());
+                        changed = true;
+                    }
+
+                    String normalizedCode = (code == null || code.isBlank()) ? null : code.trim();
+                    if (!Objects.equals(existingRegion.getCode(), normalizedCode)) {
+                        existingRegion.setCode(normalizedCode);
+                        changed = true;
+                    }
+
+                    if (changed) {
+                        repository.save(existingRegion);
+                        updatedCount++;
+                    } else {
+                        skippedCount++;
+                    }
+                } else {
+                    Region newRegion = new Region();
+                    newRegion.setNom(nom.trim());
+                    newRegion.setCode((code == null || code.isBlank()) ? null : code.trim());
+                    repository.save(newRegion);
+                    createdCount++;
+                }
+            }
+
+            String message = String.format(
+                    "Import terminé : %d créé(s), %d mis à jour, %d ignoré(s)",
+                    createdCount,
+                    updatedCount,
+                    skippedCount);
+            return new RegionImportResponse(true, message, createdCount, updatedCount, skippedCount, errors);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible d'importer les régions depuis Excel", e);
+        }
+    }
+
     // --- Helpers ---
     private Region getEntity(UUID id) {
         return repository.findById(id)
@@ -122,5 +264,23 @@ public class RegionServiceImpl implements RegionService {
         response.setCreatedAt(region.getCreatedAt());
         response.setUpdatedAt(region.getUpdatedAt());
         return response;
+    }
+
+    private String safeString(String value) {
+        return value == null ? "" : value;
+    }
+
+    private String getCellValueAsString(org.apache.poi.ss.usermodel.Cell cell) {
+        if (cell == null) {
+            return null;
+        }
+
+        return switch (cell.getCellType()) {
+            case STRING -> cell.getStringCellValue();
+            case NUMERIC -> String.valueOf((int) cell.getNumericCellValue());
+            case BOOLEAN -> String.valueOf(cell.getBooleanCellValue());
+            case FORMULA -> cell.getCellFormula();
+            default -> "";
+        };
     }
 }

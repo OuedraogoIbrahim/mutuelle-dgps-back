@@ -145,8 +145,21 @@ public interface CotisationRepository extends JpaRepository<Cotisation, UUID> {
         long countByMutuelleId(@Param("mutuelleId") UUID mutuelleId);
 
         /**
+         * Compte les cotisations payées d'un adhérent et de ses personnes à charge
+         * pour une année donnée
+         */
+        @Query("SELECT COUNT(c) FROM Cotisation c " +
+                        "WHERE c.annee = :annee " +
+                        "AND c.statut = 'PAYEE' " +
+                        "AND c.deletedAt IS NULL " +
+                        "AND (c.adherent.id = :adherentId OR c.personneACharge.adherent.id = :adherentId)")
+        long countCotisationsPayeesByAdherentAndAnnee(@Param("adherentId") UUID adherentId,
+                        @Param("annee") Integer annee);
+
+        /**
          * Somme des montants payés pour une mutuelle
          */
+
         @Query("SELECT COALESCE(SUM(c.montantPaye), 0) FROM Cotisation c " +
                         "WHERE (c.adherent.localite.mutuelleId = :mutuelleId OR c.personneACharge.adherent.localite.mutuelleId = :mutuelleId) "
                         +
